@@ -12,6 +12,17 @@ import {
 const STORAGE_KEY = "pitchmatch-browser-preview-v1";
 export const DEMO_SIGN_IN_NOTICE = "Owner sign-in is a preview only and is not connected yet.";
 
+function isPitchMatchData(value: unknown): value is PitchMatchData {
+  if (typeof value !== "object" || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return record["isDemo"] === true
+    && Array.isArray(record["grounds"])
+    && Array.isArray(record["availabilityRules"])
+    && Array.isArray(record["blockedDates"])
+    && Array.isArray(record["slots"])
+    && Array.isArray(record["teams"]);
+}
+
 function makeToken(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -21,7 +32,10 @@ export function readPitchMatchData(): PitchMatchData {
   if (typeof window === "undefined") return makeInitialData();
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved) as PitchMatchData;
+    if (saved) {
+      const parsed: unknown = JSON.parse(saved);
+      if (isPitchMatchData(parsed)) return parsed;
+    }
   } catch {
     // Keep the preview usable if browser storage is disabled or unreadable.
   }

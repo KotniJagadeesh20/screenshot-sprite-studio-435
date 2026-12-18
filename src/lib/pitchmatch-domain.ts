@@ -165,14 +165,14 @@ export function makeInitialData(): PitchMatchData {
 
   const sampleDays = [dateOffset(2), dateOffset(4), dateOffset(6)];
   const slots: Slot[] = sampleDays.flatMap((date, index) => [
-    {
+    ...(grounds[index % grounds.length] ? [{
       id: `demo-slot-open-${index}`,
-      groundId: grounds[index % grounds.length]!.id,
+      groundId: grounds[index % grounds.length]?.id ?? "",
       date,
       startTime: "18:00",
       endTime: "20:00",
       status: "opponent_present" as const,
-    },
+    }] : []),
   ]);
   const teams: TeamBooking[] = slots.map((slot, index) => ({
     id: `demo-team-${index}`,

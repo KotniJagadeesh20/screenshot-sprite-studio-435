@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BadgeCheck, CalendarDays, Camera, CircleUserRound, Clock3, MapPin, Sparkles } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { usePitchMatch } from "@/components/pitchmatch/preview-store";
@@ -13,7 +14,7 @@ const NAV_ITEMS: Array<{ key: AppNavItem; label: string; href: "/" | "/matches" 
   { key: "owner", label: "My Ground", href: "/owner", icon: CircleUserRound },
 ];
 
-export function AppShell({ active, children }: { active: AppNavItem; children: React.ReactNode }) {
+export function AppShell({ active, children }: { active: AppNavItem; children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background pb-24 sm:pb-10">
       <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 backdrop-blur-md">
