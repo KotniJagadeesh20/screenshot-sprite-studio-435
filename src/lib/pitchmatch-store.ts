@@ -178,3 +178,60 @@ export function saveOwnerSettingsPreview(profile: OwnerProfile, groundId?: strin
   writePitchMatchData(next);
   return next;
 }
+
+export function saveAvailabilityPreview(
+  groundId: string,
+  rules: Array<{ weekday: number; startTime: string; endTime: string }>,
+): PitchMatchData {
+  const data = readPitchMatchData();
+  if (!data.grounds.some((ground) => ground.id === groundId && ground.ownerId === "demo-owner")) {
+    throw new Error("This ground isn’t part of your preview account.");
+  }
+  const retained = data.availabilityRules.filter((rule) => rule.groundId !== groundId);
+  const added = rules.map((rule, index) => ({
+    ...rule,
+    id: `${groundId}-rule-${rule.weekday}-${index}-${makeToken()}`,
+    groundId,
+  }));
+  const next = { ...data, availabilityRules: [...retained, ...added] };
+  writePitchMatchData(next);
+  return next;
+}
+
+export function addBlockedDatePreview(groundId: string, date: string): PitchMatchData {
+  const data = readPitchMatchData();
+  if (!data.grounds.some((ground) => ground.id === groundId && ground.ownerId === "demo-owner")) {
+    throw new Error("This ground isn’t part of your preview account.");
+  }
+  if (data.blockedDates.some((blocked) => blocked.groundId === groundId && blocked.date === date)) return data;
+  const next = {
+    ...data,
+    blockedDates: [...data.blockedDates, { id: `blocked-${makeToken()}`, groundId, date }],
+  };
+  writePitchMatchData(next);
+  return next;
+}
+
+export function removeBlockedDatePreview(blockedDateId: string): PitchMatchData {
+  const data = readPitchMatchData();
+  const next = { ...data, blockedDates: data.blockedDates.filter((blocked) => blocked.id !== blockedDateId) };
+  writePitchMatchData(next);
+  return next;
+}
+
+export function removeGroundPreview(groundId: string): PitchMatchData {
+  const data = readPitchMatchData();
+  const ground = data.grounds.find((item) => item.id === groundId && item.ownerId === "demo-owner");
+  if (!ground) throw new Error("This ground isn’t part of your preview account.");
+  const slotIds = data.slots.filter((slot) => slot.groundId === groundId).map((slot) => slot.id);
+  const next = {
+    ...data,
+    grounds: data.grounds.filter((item) => item.id !== groundId),
+    availabilityRules: data.availabilityRules.filter((rule) => rule.groundId !== groundId),
+    blockedDates: data.blockedDates.filter((blocked) => blocked.groundId !== groundId),
+    slots: data.slots.filter((slot) => slot.groundId !== groundId),
+    teams: data.teams.filter((team) => !slotIds.includes(team.slotId)),
+  };
+  writePitchMatchData(next);
+  return next;
+}
